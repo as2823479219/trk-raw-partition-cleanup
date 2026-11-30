@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: trk-raw-partition-cleanup
+spec:
+  # 1st day of every month, 02:30 (job-local timezone)
+  schedule: "30 2 1 * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0   # a failure must stay failed and alert, never retry blindly
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: registry.example.internal/ops/trk-cleanup:1.0.0
+              command: ["python", "-m", "app"]
+              envFrom:
+                - secretRef:
+                    name: trk-cleanup-secrets   # TRK_PG_DSN, TRK_ARCHIVE_S3_ACCESS_KEY, TRK_ARCHIVE_S3_SECRET_KEY, TRK_ALERT_WEBHOOK
+              env:
+                - name: TRK_RAW_RETENTION_MONTHS
+                  value: "13"
+                - name: TRK_ARCHIVE_ENABLED
+                  value: "true"
+                - name: TRK_RAW_TABLE
+                  value: "trk_event_raw"
+                - name: TRK_ARCHIVE_S3_ENDPOINT
+                  value: "https://object-storage.internal"
+                - name: TRK_ARCHIVE_S3_BUCKET
+                  value: "analytics-archive"
+                - name: TRK_ARCHIVE_S3_PREFIX
+                  value: "trk/raw"
+              resources:
+                requests:
+                  cpu: 200m
+                  memory: 256Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
