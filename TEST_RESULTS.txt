@@ -1,0 +1,22 @@
+Raw event partition retention cleanup - test evidence
+============================================================
+python  : 
+platform: Windows-10-10.0.22631-SP0
+pytest  : pytest 9.2.0
+
+command: python -m pytest tests -v --basetemp=.pytest_tmp
+------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.11.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\Admin\AppData\Roaming\Tencent\Marvis\User\oAN1i2Z1vVFUbDX9uVp9T3ABnhms\workspace\conv_1a00fdd1fc9_7dfda401c820\output\clawhunt_2632_trk_partition_cleanup
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collected 32 items
+
+tests\test_cleaner.py ............                                       [ 37%]
+tests\test_partitions.py ..............                                  [ 81%]
+tests\test_verify.py ......                                              [100%]
+
+============================= 32 passed in 0.24s ==============================
+------------------------------------------------------------
+exit code: 0
